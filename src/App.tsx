@@ -10,15 +10,13 @@ import ClubRegister from './pages/ClubRegister';
 import AdminLogin from './pages/AdminLogin';
 import StudentDashboard from './pages/StudentDashboard';
 import StudentProfile from './pages/StudentProfile';
+import ODRequest from './pages/ODRequest';
 import ClubDashboard from './pages/ClubDashboard';
 import ClubAnalytics from './pages/ClubAnalytics';
 import AdminDashboard from './pages/AdminDashboard';
 import OtpVerification from './pages/OtpVerification';
 import EventDetails from './pages/EventDetails';
 import EventRegistration from './pages/EventRegistration';
-import ODRequest from './pages/ODRequest';
-import HODLogin from './pages/HODLogin';
-import HODDashboard from './pages/HODdashboard';
 
 function App() {
   return (
@@ -39,8 +37,6 @@ function App() {
           <Route path="/club/analytics" element={<ClubAnalytics />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/hod/login" element={<HODLogin />} />
-          <Route path="/hod/dashboard" element={<HODDashboard />} />
           <Route path="/event/:id" element={<EventDetails />} />
           <Route path="/event/:id/register" element={<EventRegistration />} />
         </Routes>

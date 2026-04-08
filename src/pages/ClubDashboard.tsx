@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { Plus, Calendar, Users, QrCode, Clock, MapPin, IndianRupee, Trash, Edit, X } from 'lucide-react';
+import { Plus, Calendar, Users, QrCode, Clock, MapPin, IndianRupee, Trash, Edit, X, Lock, Unlock } from 'lucide-react';
 import QrReader from 'react-qr-scanner';
 
 interface Event {
@@ -18,6 +18,7 @@ interface Event {
   price: number;
   maxParticipants: number;
   status: string;
+  registrationStatus: string;
   contactEmail: string;
   contactPhone: string;
   customFields: Array<{
@@ -28,6 +29,7 @@ interface Event {
   }>;
   registeredStudents: Array<{
     student: {
+      _id: string;
       name: string;
       email: string;
       rollNo: string;
@@ -98,6 +100,7 @@ const ClubDashboard = () => {
         data.append('poster', posterFile);
       }
       data.append('customFields', JSON.stringify(customFields));
+      data.append('status', 'approved');
 
       if (isEditing && selectedEvent) {
         await axios.put(
@@ -166,7 +169,6 @@ const ClubDashboard = () => {
       const token = localStorage.getItem('token');
       const ticketId = data.text;
       
-      // Determine if it's check-in or check-out time
       const now = new Date();
       const checkInTime = new Date(selectedEvent.checkInTime);
       const checkOutTime = new Date(selectedEvent.checkOutTime);
@@ -187,6 +189,24 @@ const ClubDashboard = () => {
       fetchEvents();
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Failed to record attendance');
+    }
+  };
+
+  const toggleRegistration = async (eventId: string, currentStatus: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const newStatus = currentStatus === 'open' ? 'closed' : 'open';
+      
+      await axios.put(
+        `http://localhost:5000/api/events/${eventId}/registration-status`,
+        { status: newStatus },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      toast.success(`Registration ${newStatus}`);
+      fetchEvents();
+    } catch (error) {
+      toast.error('Failed to update registration status');
     }
   };
 
@@ -245,10 +265,9 @@ const ClubDashboard = () => {
           </button>
         </div>
 
-        {/* Events Grid */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <div key={event._id} className="bg-white overflow-hidden shadow rounded-lg">
+            <div key={event._id} className="bg-white overflow-hidden shadow-lg rounded-lg">
               <img
                 src={`http://localhost:5000/${event.poster}`}
                 alt={event.name}
@@ -290,6 +309,27 @@ const ClubDashboard = () => {
 
                 <div className="mt-6 flex justify-between">
                   <button
+                    onClick={() => toggleRegistration(event._id, event.registrationStatus)}
+                    className={`inline-flex items-center px-3 py-2 border rounded-md text-sm font-medium ${
+                      event.registrationStatus === 'open'
+                        ? 'border-red-300 text-red-700 hover:bg-red-50'
+                        : 'border-green-300 text-green-700 hover:bg-green-50'
+                    }`}
+                  >
+                    {event.registrationStatus === 'open' ? (
+                      <>
+                        <Lock className="h-4 w-4 mr-2" />
+                        Close Registration
+                      </>
+                    ) : (
+                      <>
+                        <Unlock className="h-4 w-4 mr-2" />
+                        Open Registration
+                      </>
+                    )}
+                  </button>
+
+                  <button
                     onClick={() => {
                       setSelectedEvent(event);
                       setShowParticipants(true);
@@ -299,6 +339,7 @@ const ClubDashboard = () => {
                     <Users className="h-4 w-4 mr-2" />
                     Participants
                   </button>
+
                   <button
                     onClick={() => {
                       setSelectedEvent(event);
@@ -330,7 +371,6 @@ const ClubDashboard = () => {
           ))}
         </div>
 
-        {/* Create/Edit Event Modal */}
         {showCreateModal && (
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
@@ -598,7 +638,6 @@ const ClubDashboard = () => {
           </div>
         )}
 
-        {/* QR Scanner Modal */}
         {showScannerModal && selectedEvent && (
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg p-8 max-w-md w-full">
@@ -626,7 +665,6 @@ const ClubDashboard = () => {
           </div>
         )}
 
-        {/* Participants Modal */}
         {showParticipants && selectedEvent && (
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
@@ -712,4 +750,5 @@ const ClubDashboard = () => {
   );
 };
 
-export default ClubDashboard;
+
+export default ClubDashboard

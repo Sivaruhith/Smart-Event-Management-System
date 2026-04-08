@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { Upload } from 'lucide-react';
+import { Users, Upload } from 'lucide-react';
+import AuthLayout from '../components/AuthLayout';
+import FormInput from '../components/FormInput';
+import { GradientButton } from '../components/GradientButton';
 
 const ClubRegister = () => {
   const navigate = useNavigate();
@@ -37,112 +40,89 @@ const ClubRegister = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="text-center text-3xl font-extrabold text-gray-900">
-          Club Registration
-        </h2>
-      </div>
+    <AuthLayout
+      icon={<Users className="h-full w-full" />}
+      title="Register Club"
+      subtitle={
+        <>
+          Already registered?{' '}
+          <Link to="/club/login" className="font-medium text-primary hover:text-primary-light">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form className="space-y-6" onSubmit={handleSubmit}>
+        <FormInput
+          label="Club Name"
+          type="text"
+          required
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          placeholder="Tech Club"
+        />
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                Club Name
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              />
-            </div>
+        <FormInput
+          label="Coordinator Name"
+          type="text"
+          required
+          value={formData.coordinator}
+          onChange={(e) => setFormData({ ...formData, coordinator: e.target.value })}
+          placeholder="John Doe"
+        />
 
-            <div>
-              <label htmlFor="coordinator" className="block text-sm font-medium text-gray-700">
-                Club Coordinator
-              </label>
-              <input
-                id="coordinator"
-                name="coordinator"
-                type="text"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.coordinator}
-                onChange={(e) => setFormData({ ...formData, coordinator: e.target.value })}
-              />
-            </div>
+        <FormInput
+          label="Email"
+          type="email"
+          required
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          placeholder="club@example.com"
+        />
 
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              />
-            </div>
+        <FormInput
+          label="Password"
+          type="password"
+          required
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          placeholder="••••••••"
+        />
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Proof Document
-              </label>
-              <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
-                <div className="space-y-1 text-center">
-                  <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                  <div className="flex text-sm text-gray-600">
-                    <label htmlFor="proof-upload" className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                      <span>Upload a file</span>
-                      <input
-                        id="proof-upload"
-                        name="proofDocument"
-                        type="file"
-                        className="sr-only"
-                        accept=".pdf,.doc,.docx"
-                        onChange={(e) => setProofFile(e.target.files?.[0] || null)}
-                        required
-                      />
-                    </label>
-                  </div>
-                  <p className="text-xs text-gray-500">PDF or DOC up to 5MB</p>
-                </div>
+        <div>
+          <label className="block text-sm font-medium text-foreground/80">
+            Proof Document
+          </label>
+          <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-primary/50 transition-colors bg-gray-50">
+            <div className="space-y-1 text-center">
+              <Upload className="mx-auto h-12 w-12 text-gray-400" />
+              <div className="flex text-sm text-gray-600">
+                <label className="relative cursor-pointer rounded-md font-medium text-primary hover:text-primary-light focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary">
+                  <span>Upload a file</span>
+                  <input
+                    type="file"
+                    className="sr-only"
+                    accept=".pdf,.doc,.docx"
+                    onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                    required
+                  />
+                </label>
+                <p className="pl-1">or drag and drop</p>
               </div>
+              <p className="text-xs text-gray-500">
+                PDF or DOC up to 5MB
+              </p>
             </div>
-
-            <button
-              type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Register Club
-            </button>
-          </form>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div>
+          <GradientButton type="submit" className="w-full" variant="secondary">
+            Register Club
+          </GradientButton>
+        </div>
+      </form>
+    </AuthLayout>
   );
 };
 

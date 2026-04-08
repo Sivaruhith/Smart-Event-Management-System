@@ -77,12 +77,7 @@ const Navbar = () => {
                 >
                   Club
                 </Link>
-                <Link 
-                  to="/hod/login" 
-                  className="px-3 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-700 transition-colors"
-                >
-                  HOD
-                </Link>
+                
                 <ShimmerButton
                   onClick={() => navigate('/admin/login')}
                   className="text-sm bg-gray-800 text-gray-400 hover:text-white"

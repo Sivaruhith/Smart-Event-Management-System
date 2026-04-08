@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { GraduationCap } from 'lucide-react';
+import AuthLayout from '../components/AuthLayout';
+import FormInput from '../components/FormInput';
+import { GradientButton } from '../components/GradientButton';
 
 const departments = ['CSE', 'IT', 'ECE', 'EEE', 'MECH', 'CIVIL'];
 
@@ -18,7 +22,7 @@ const StudentRegister = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:5000/api/students/register', formData);
+      await axios.post('http://localhost:5000/api/students/register', formData);
       toast.success('Registration successful! Please verify your email.');
       navigate('/student/verify-otp');
     } catch (error: any) {
@@ -27,106 +31,80 @@ const StudentRegister = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="text-center text-3xl font-extrabold text-gray-900">
-          Student Registration
-        </h2>
-      </div>
+    <AuthLayout
+      icon={<GraduationCap className="h-full w-full" />}
+      title="Create Student Account"
+      subtitle={
+        <>
+          Already have an account?{' '}
+          <Link to="/student/login" className="font-medium text-primary hover:text-primary-light">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form className="space-y-6" onSubmit={handleSubmit}>
+        <FormInput
+          label="Full Name"
+          type="text"
+          required
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          placeholder="John Doe"
+        />
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                Full Name
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              />
-            </div>
+        <FormInput
+          label="Roll Number"
+          type="text"
+          required
+          value={formData.rollNo}
+          onChange={(e) => setFormData({ ...formData, rollNo: e.target.value })}
+          placeholder="RA2011003010001"
+        />
 
-            <div>
-              <label htmlFor="rollNo" className="block text-sm font-medium text-gray-700">
-                Roll Number
-              </label>
-              <input
-                id="rollNo"
-                name="rollNo"
-                type="text"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.rollNo}
-                onChange={(e) => setFormData({ ...formData, rollNo: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="department" className="block text-sm font-medium text-gray-700">
-                Department
-              </label>
-              <select
-                id="department"
-                name="department"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.department}
-                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-              >
-                <option value="">Select Department</option>
-                {departments.map((dept) => (
-                  <option key={dept} value={dept}>{dept}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email (@rajalakshmi.edu.in)
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                pattern=".*@rajalakshmi\.edu\.in$"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              Register
-            </button>
-          </form>
+        <div>
+          <label className="block text-sm font-medium text-foreground/80">
+            Department
+          </label>
+          <select
+            required
+            className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm rounded-md"
+            value={formData.department}
+            onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+          >
+            <option value="">Select Department</option>
+            {departments.map((dept) => (
+              <option key={dept} value={dept}>{dept}</option>
+            ))}
+          </select>
         </div>
-      </div>
-    </div>
+
+        <FormInput
+          label="Email"
+          type="email"
+          required
+          pattern=".*@rajalakshmi\.edu\.in$"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          placeholder="your.email@rajalakshmi.edu.in"
+        />
+
+        <FormInput
+          label="Password"
+          type="password"
+          required
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          placeholder="••••••••"
+        />
+
+        <div>
+          <GradientButton type="submit" className="w-full">
+            Create Account
+          </GradientButton>
+        </div>
+      </form>
+    </AuthLayout>
   );
 };
 

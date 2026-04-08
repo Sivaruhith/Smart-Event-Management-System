@@ -13,8 +13,8 @@ const router = express.Router();
 
 // Initialize Razorpay
 const razorpay = new Razorpay({
-  key_id: "rzp_test_himxiuuyDWAErn",
-  key_secret:"rvZpYZ9iFobTZxuNr7yp7WGE"
+  key_id: process.env.RAZORPAY_KEY_ID|| "rzp_test_RVKFS8WX756Anx",
+  key_secret: process.env.RAZORPAY_KEY_SECRET||"kpUZ6zd9t5q7VRM2c76xnqdo"
 });
 
 // Authentication middleware
@@ -312,6 +312,36 @@ router.get('/', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
+// Update the create event route to auto-approve events
+router.post('/', authenticateToken, upload.single('poster'), async (req, res) => {
+  try {
+    if (req.user.role !== 'club') {
+      return res.status(403).json({ message: 'Only clubs can create events' });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ message: 'Event poster is required' });
+    }
+
+    const event = new Event({
+      ...req.body,
+      clubId: req.user.id,
+      poster: req.file.path,
+      customFields: JSON.parse(req.body.customFields || '[]'),
+      isPaid: req.body.isPaid === 'true',
+      price: Number(req.body.price) || 0,
+      maxParticipants: Number(req.body.maxParticipants),
+      status: 'approved' // Auto-approve events
+    });
+
+    await event.save();
+    res.status(201).json(event);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 
 // Get a single event by ID
 router.get('/:id', async (req, res) => {
@@ -469,6 +499,68 @@ router.delete('/:id', authenticateToken, async (req, res) => {
   }
 });
 
+// Update registration status
+router.put('/:id/registration-status', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!['open', 'closed'].includes(status)) {
+      return res.status(400).json({ message: 'Invalid registration status' });
+    }
+
+    const event = await Event.findById(id);
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    // Check if the user is the club that created the event
+    if (event.clubId.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Not authorized to update this event' });
+    }
+
+    event.registrationStatus = status;
+    await event.save();
+
+    res.json({ message: `Registration ${status}`, event });
+  } catch (error) {
+    console.error('Error updating registration status:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Create event route
+router.post('/', authenticateToken, upload.single('poster'), async (req, res) => {
+  try {
+    if (req.user.role !== 'club') {
+      return res.status(403).json({ message: 'Only clubs can create events' });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ message: 'Event poster is required' });
+    }
+
+    const event = new Event({
+      ...req.body,
+      clubId: req.user.id,
+      poster: req.file.path,
+      customFields: JSON.parse(req.body.customFields || '[]'),
+      isPaid: req.body.isPaid === 'true',
+      price: Number(req.body.price) || 0,
+      maxParticipants: Number(req.body.maxParticipants),
+      status: 'approved', // Auto-approve events
+      registrationStatus: 'open' // Default to open registration
+    });
+
+    await event.save();
+    res.status(201).json(event);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+
 // Create payment order
 router.post('/payment/create', authenticateToken, async (req, res) => {
   try {
@@ -512,7 +604,7 @@ router.post('/payment/verify', authenticateToken, async (req, res) => {
     } = req.body;
 
     // Verify payment signature
-    const shasum = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET);
+    const shasum = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET||"kpUZ6zd9t5q7VRM2c76xnqdo");
     shasum.update(`${orderId}|${paymentId}`);
     const digest = shasum.digest('hex');
 
@@ -671,4 +763,109 @@ router.post('/:id/attendance', authenticateToken, async (req, res) => {
   }
 });
 
+// Update event registration status
+// Update registration status
+router.put('/:id/registration-status', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!['open', 'closed'].includes(status)) {
+      return res.status(400).json({ message: 'Invalid registration status' });
+    }
+
+    const event = await Event.findById(id);
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    // Check if the user is the club that created the event
+    if (event.clubId.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Not authorized to update this event' });
+    }
+
+    event.registrationStatus = status;
+    await event.save();
+
+    res.json({ message: `Registration ${status}`, event });
+  } catch (error) {
+    console.error('Error updating registration status:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+// Close event and generate analytics
+router.put('/:id/complete', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    const event = await Event.findById(id);
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' });
+    }
+
+    event.status = 'completed';
+    await event.save();
+
+    // Send completion notification to admin
+    const adminEmail = 'admin@rajalakshmi.edu.in';
+    await transporter.sendMail({
+      from: process.env.GMAIL_USER,
+      to: adminEmail,
+      subject: `Event Completed - ${event.name}`,
+      text: `
+        Event: ${event.name}
+        Total Registrations: ${event.analytics.totalRegistrations}
+        Total Attendees: ${event.analytics.totalAttendees}
+        Check-in Rate: ${(event.analytics.checkInRate * 100).toFixed(1)}%
+        Check-out Rate: ${(event.analytics.checkOutRate * 100).toFixed(1)}%
+        Revenue: ₹${event.analytics.revenue}
+      `
+    });
+
+    res.json(event);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Schedule reminder emails
+const scheduleEventReminders = async () => {
+  try {
+    const upcomingEvents = await Event.find({
+      startTime: { 
+        $gt: new Date(),
+        $lt: new Date(Date.now() + 24 * 60 * 60 * 1000) // Next 24 hours
+      },
+      status: 'approved'
+    }).populate('registeredStudents.student');
+
+    for (const event of upcomingEvents) {
+      for (const registration of event.registeredStudents) {
+        const student = registration.student;
+        await transporter.sendMail({
+          from: process.env.GMAIL_USER,
+          to: student.email,
+          subject: `Reminder: ${event.name} starts tomorrow`,
+          text: `
+            Dear ${student.name},
+            
+            This is a reminder that ${event.name} starts tomorrow at ${new Date(event.startTime).toLocaleString()}.
+            Venue: ${event.venue}
+            Your Ticket ID: ${registration.ticketId}
+            
+            Don't forget to bring your ticket for check-in!
+          `
+        });
+      }
+    }
+  } catch (error) {
+    console.error('Failed to send reminder emails:', error);
+  }
+};
+
+// Schedule reminder emails to run every hour
+setInterval(scheduleEventReminders, 60 * 60 * 1000);
+
 export const eventRoutes = router;
+

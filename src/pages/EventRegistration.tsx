@@ -72,7 +72,7 @@ const EventRegistration = () => {
         }
   
         const options = {
-          key: 'rzp_test_himxiuuyDWAErn',
+          key: 'rzp_test_RVKFS8WX756Anx',
           amount: response.data.amount,
           currency: 'INR',
           name: event.name,
